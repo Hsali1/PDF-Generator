@@ -21,12 +21,15 @@ df = pd.read_csv("topics.csv")
 - h = height. need to set it as the sme size as the font size.
 - txt is the text we put in the cell
 """
+counter = 0 # counter to make sure page number is correct.
 for index, row in df.iterrows():
-    pdf.add_page()
     pdf.set_font(family="Times", style="B", size=12)
     pdf.set_text_color(100,100,100)
-    pdf.cell(w=0, h=12, txt=row["Topic"], align="L", ln=1)
-    pdf.line(10, 20, 200, 20)
+    counter += int(row["Pages"])
+    for i in range(int(row["Pages"])):
+        pdf.add_page()
+        pdf.cell(w=0, h=12, txt=row["Topic"], align="L", ln=1)
+        pdf.line(10, 20, 200, 20)
 
-
+print(counter, "pages created")
 pdf.output("output.pdf")
