@@ -4,6 +4,7 @@ import pandas as pd
 # orientation p = portrait, L = landscape
 # unit describes all dimensions will be in millimeters
 pdf = FPDF(orientation="P", unit="mm", format="A4")
+pdf.set_auto_page_break(auto=False, margin=0)
 
 # print(type(pdf))
 
@@ -23,13 +24,28 @@ df = pd.read_csv("topics.csv")
 """
 counter = 0 # counter to make sure page number is correct.
 for index, row in df.iterrows():
-    pdf.set_font(family="Times", style="B", size=12)
-    pdf.set_text_color(100,100,100)
+    # create main page
     counter += int(row["Pages"])
-    for i in range(int(row["Pages"])):
+    pdf.add_page()
+    # create header
+    pdf.set_font(family="Times", style="B", size=12)
+    pdf.set_text_color(100, 100, 100)
+    pdf.cell(w=0, h=12, txt=row["Topic"], align="L", ln=1)
+    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    # create body
+    pdf.ln(260)
+    # create footer
+    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    pdf.set_font(family="Times", style="I", size=7)
+    pdf.set_text_color(180, 180, 180)
+    pdf.cell(w=0, h=10, txt=row["Topic"], align="R")
+    # create secondary pages
+    for i in range(int(row["Pages"]) - 1):
         pdf.add_page()
-        pdf.cell(w=0, h=12, txt=row["Topic"], align="L", ln=1)
-        pdf.line(10, 20, 200, 20)
+        pdf.ln(271)
+        # create footer
+        pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+        pdf.cell(w=0, h=10, txt=row["Topic"], align="R")
 
 print(counter, "pages created")
 pdf.output("output.pdf")
